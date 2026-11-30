@@ -198,9 +198,11 @@ def render_qa():
                 outcome=generate(question,'hypothesis' if mode=='假设生成' else 'scientific_analysis',
                     rows,{'sources':[{'scope':{'experiment_group':None,'observations':[]}} for r in rows]},
                     prompt,DeepSeekClient)
-                if outcome.failure or not outcome.executed:
+                if outcome.failure or not outcome.executed or not outcome.used:
                     st.session_state['answer_failed']=True
-                answer=outcome.answer or '模型服务暂未返回经过校验的回答。下方可查看原文证据。'
+                    answer='本次生成未形成通过引用核对的结论。可重试，或查看下方已按 PDF 物理页定位的原文。'
+                else:
+                    answer=outcome.answer
                 st.session_state['answer']=(answer,rows,sorted(outcome.used))
         except (OSError,ValueError,RuntimeError,KeyError) as exc:
             st.session_state['answer_failed']=True

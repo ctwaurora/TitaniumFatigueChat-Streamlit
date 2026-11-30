@@ -1,7 +1,5 @@
 """Read the immutable Community Cloud snapshot with bounded resources."""
 from contextlib import closing
-from functools import lru_cache
-import hashlib
 import json
 from pathlib import Path
 import re
