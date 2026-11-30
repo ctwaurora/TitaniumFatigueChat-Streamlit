@@ -1,0 +1,25 @@
+:root{--canvas:#f4f7fc;--bg:#fff;--ink:#283449;--muted:#52637c;--border:#d8dce8;--accent:#514db0;--link:#a5afe4}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:var(--ink);font:14px/1.5 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+#panel{padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--bg)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:18px;color:var(--ink);margin:0 0 3px;font-weight:700}
+p,footer{color:var(--muted);font-size:12px;margin:0}
+.tools,#legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{min-height:36px;padding:5px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:#9d9ad8;background:#eeedfc;color:#403e93}
+button:focus-visible,#cy:focus-visible{outline:3px solid #9a99db;outline-offset:2px}
+#legend{margin:13px 0 10px;gap:5px}
+#legend button{display:inline-flex;align-items:center;gap:6px;border-color:transparent;padding:3px 8px;min-height:30px}
+#legend button[aria-pressed=false]{border-color:var(--border);color:#6e798c;background:#f4f5fa;text-decoration:line-through}
+.marker{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--key);border:1px solid #28344922}
+#canvas{position:relative}
+#cy{height:515px;touch-action:none;border:1px solid #e3e7f0;border-radius:12px;background:linear-gradient(140deg,#f5f7fc,#f0f3fa)}
+#working{position:absolute;left:12px;top:12px;background:#ffffffec;border:1px solid #dbe4f3;border-radius:10px;padding:8px 12px;display:flex;gap:8px;align-items:center;color:#247789;pointer-events:none}
+#working[hidden],#tooltip[hidden]{display:none}
+.ring{width:15px;height:15px;display:inline-block;border:2px solid #d8e8ef;border-top-color:#329db5;border-radius:50%;animation:rotate .85s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+footer{display:flex;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+#tooltip{position:fixed;z-index:5;pointer-events:none;max-width:300px;padding:8px 11px;border:1px solid var(--border);border-radius:9px;background:#fff;box-shadow:0 5px 18px #233b5520;white-space:pre-line;overflow-wrap:anywhere;font-size:12px}
+@media(max-width:600px){#panel{padding:10px}#cy{height:440px}header{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}

@@ -1,0 +1,305 @@
+"""Independent Community Cloud entry for the accepted rights-scoped snapshot."""
+import hashlib
+import hmac
+import json
+import os
+from pathlib import Path
+import re
+import time
+
+import streamlit as st
+
+from cloud_store import mount
+
+ROOT=Path(__file__).resolve().parent
+st.set_page_config(page_title='TitaniumFatigueChat',layout='wide')
+st.markdown("""<style>
+[data-testid=stSidebar]{background:#F0F1FC}
+[data-testid=stMetric],div[data-testid=stVerticalBlockBorderWrapper]{background:white;border-radius:12px}
+.tfc-loading{background:#fff;border:1px solid #D8DCE8;border-radius:12px;padding:18px;color:#329DB5}
+.tfc-loading i{height:12px;display:block;margin:12px 0;border-radius:6px;background:linear-gradient(100deg,#edf0fa,#dce3f6,#edf0fa);
+background-size:200% 100%;animation:tfc-shimmer 1.7s linear infinite}
+@keyframes tfc-shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.tfc-loading i{animation:none}}
+</style>""",unsafe_allow_html=True)
+
+
+def secret(key):
+    val=os.environ.get(key)
+    if not val:
+        try:
+            val=st.secrets.get(key)
+        except (FileNotFoundError,KeyError):
+            pass
+    return str(val or '')
+
+
+@st.cache_resource
+def gate():
+    from collections import deque
+    import threading
+    return deque(maxlen=120),threading.Lock()
+
+
+def sign_in():
+    password=secret('APP_PASSWORD')
+    if len(password)<16:
+        st.error('应用尚未配置独立访问密码。')
+        st.stop()
+    if st.session_state.get('signed_in_until',0)>time.time():
+        return
+    st.title('科研助手登录')
+    with st.form('login'):
+        submitted=st.text_input('访问密码',type='password')
+        go=st.form_submit_button('登录',type='primary')
+    if go:
+        failures,lock=gate()
+        with lock:
+            now=time.monotonic()
+            while failures and now-failures[0]>90:
+                failures.popleft()
+            if len(failures)>=12:
+                st.error('尝试过于频繁，请稍后重试。')
+                st.stop()
+            if hmac.compare_digest(submitted.encode(),password.encode()):
+                st.session_state['signed_in_until']=time.time()+8*3600
+                st.rerun()
+            failures.append(now)
+        st.error('访问密码不正确。')
+    st.stop()
+
+
+@st.cache_resource(max_entries=1,show_spinner='正在核对云端文献快照…')
+def get_store(index_url,index_sha,_token):
+    return mount(index_url,index_sha,_token)
+
+
+def render_pdf(paper,key,page=1):
+    if paper.get('source_url'):
+        st.link_button('打开出版方原文',paper['source_url'])
+    if not paper['cloud_pdf']:
+        st.info('本站提供已核对的书目信息及出版方入口。')
+        return
+    for i,license in enumerate(paper.get('licenses',[]),1):
+        st.link_button('原件使用许可' + (f' {i}' if i>1 else ''),license)
+    m=st.number_input('PDF 物理页',key='page_'+key,min_value=1,step=1,value=page)
+    if st.button('预览 PDF',key='load_'+key):
+        current=st.session_state.get('pdf_preview')
+        if not current or current[0]!=paper['paper_id']:
+            try:
+                with st.spinner('正在获取并校验原始 PDF…'):
+                    source_path=store.pdf_path(paper['paper_id'])
+            except Exception as exc:
+                st.error(f'获取 PDF 失败（{type(exc).__name__}），可再次尝试。')
+                return
+        else:
+            source_path=current[1]
+        st.session_state['pdf_preview']=(paper['paper_id'],source_path)
+    preview=st.session_state.get('pdf_preview')
+    if preview and preview[0]==paper['paper_id']:
+        import fitz
+        source_path=preview[1]
+        with fitz.open(source_path) as source:
+            if m>len(source):
+                st.warning(f'此版本共有 {len(source)} 个物理页。')
+                return
+            picture=source[m-1].get_pixmap(matrix=fitz.Matrix(1.12,1.12),alpha=False).tobytes('png')
+        st.caption(f"PDF 物理第 {m} 页 · SHA-256 {paper['pdf_sha256']}")
+        st.image(picture)
+        st.download_button('下载原始 PDF',data=source_path.read_bytes,file_name=paper['paper_id']+'.pdf',
+                           mime='application/pdf',key='pdf_'+key,on_click='ignore')
+
+
+def render_graph():
+    from streamlit.components.v1 import declare_component
+    st.header('科研知识图谱')
+    query=st.text_input('材料、工艺、论文题名、DOI 或 ID',value='Ti-6Al-4V')
+    if not query.strip():
+        return
+    with st.spinner('正在查询图谱与物理页来源…'):
+        nodes,edges=store.graph(query)
+    if not nodes:
+        st.info('当前查询未找到图谱节点。')
+        return
+    colors={'Paper':('文献','#627C9B'),'Evidence':('原文证据','#899AB5'),
+            'ScientificClaim':('原文报告','#9B7299'),'Material':('材料','#427ACD'),
+            'ManufacturingProcess':('制造工艺','#7C62C6'),'ExperimentGroup':('实验组','#BB7651'),
+            'PostTreatment':('后处理','#E0924D'),'FatigueOutcome':('疲劳结果','#CA6DA2')}
+    rendered=[]
+    for n in nodes:
+        display,color=colors.get(n['kind'],(n['kind'],'#548E57'))
+        rendered.append({'data':{'id':n['id'],'label':n['label'],'full_label':n['label'],
+           'kind':n['kind'],'display_kind':display,'color':color,'weight':40 if n['kind']=='Paper' else 22}})
+    app=declare_component('tfc_cloud_graph',path=str(ROOT/'candidate_unified/scientific_graph_component'))
+    app(graph=dict(nodes=rendered,edges=[{'data':{'id':str(i+1),'source':e['a'],'target':e['b'],
+             'label':e['kind'],'relation_type':e['kind']}} for i,e in enumerate(edges)],
+             view='evidence',version=store.manifest['accepted_commit'],context=query,highlight_ids=[]),
+        selected_id='',key='cloud_kg',default=None)
+    if edges:
+        picks=list(range(len(edges)))
+        n=st.selectbox('来源关系',picks,format_func=lambda i:f"{edges[i]['kind']} · {edges[i]['pid']} · 物理第 {edges[i]['page']} 页")
+        edge=edges[n]
+        render_pdf(store.papers[edge['pid']],'graph_'+str(n),edge['page'])
+
+
+MODES={'科研问答':'根据材料、工艺、载荷和结果作直接回答，核对原始实验和转述。',
+       '研究空白':'列出已比较的条件、当前语料中的证据缺口、需查反证和可验证边界。',
+       '假设生成':'提出可证伪假设，逐一说明独立变量、控制条件、竞争解释和证伪判据。',
+       '实验验证方案':'提出预注册式实验方案，说明对照与随机化、终点、重复性、分析及证伪。'}
+
+
+def evidence_rows(records):
+    rows=[]
+    for i,source in enumerate(records,1):
+        text=source['body'][:2200]
+        rows.append(dict(citation_id='S'+str(i),doc_id=source['id'],paper_id=source['pid'],
+                        title=source['title'],doi=store.papers.get(source['pid'],{}).get('doi'),
+                        page_number=source['page'],file_hash_sha256=source['sha'],original_text=text,text=text,
+                        context_excerpt=text,context_truncated=len(text)<len(source['body']),
+                        _cloud_evidence=True,verify_request_citation=True,
+                        experimental_conditions={},comparability={},source_location={'pdf_page':source['page']},
+                        source_status='LITERATURE_SOURCE',l2_status='UNVERIFIED'))
+    return rows
+
+
+def render_qa():
+    mode=st.radio('分析功能',tuple(MODES),horizontal=True)
+    current=st.session_state.get('last_question','')
+    with st.form('qa'):
+        question=st.text_area('科研问题',value=current,max_chars=1600)
+        submitted=st.form_submit_button('开始分析',type='primary')
+    slot=st.empty()
+    retry=False
+    if st.session_state.get('answer_failed'):
+        retry=st.button('重试本次问题',key='retry_qa')
+    if (submitted or retry) and question.strip():
+        st.session_state['last_question']=question
+        st.session_state.pop('answer',None)
+        st.session_state['answer_failed']=False
+        slot.markdown('<div class="tfc-loading" role="status">正在检索文献并生成回答…<i style="width:96%"></i><i style="width:78%"></i><i style="width:91%"></i><i style="width:58%"></i></div>',
+                      unsafe_allow_html=True)
+        try:
+            records=store.search(question)
+            upload=st.session_state.get('session_upload')
+            if upload and upload['permitted'] and upload['id'].casefold() in question.casefold():
+                requested=re.search(r'(?:第|page\s+)(\d+)',question)
+                selected=int(requested[1]) if requested else 1
+                if selected<=len(upload['pages']):
+                    records=[dict(id=upload['id']+f':{selected}',pid=upload['id'],sha=upload['sha'],
+                                  page=selected,title=upload['name'],body=upload['pages'][selected-1])]
+            rows=evidence_rows(records)
+            if not rows:
+                st.session_state['answer']=('本次检索在获准全文层中未找到可核对的证据。',[],[])
+            else:
+                from src.deepseek_client import DeepSeekClient
+                from src.qa_generation import generate
+                prompt=(MODES[mode]+' 每条引文附 [S编号]。实验建议和假设明确标注为拟议。'
+                        '严格区分未断下限、频率下降、断裂寿命、萌生与扩展。')
+                outcome=generate(question,'hypothesis' if mode=='假设生成' else 'scientific_analysis',
+                    rows,{'sources':[{'scope':{'experiment_group':None,'observations':[]}} for r in rows]},
+                    prompt,DeepSeekClient)
+                if outcome.failure or not outcome.executed:
+                    st.session_state['answer_failed']=True
+                answer=outcome.answer or '模型服务暂未返回经过校验的回答。下方可查看原文证据。'
+                st.session_state['answer']=(answer,rows,sorted(outcome.used))
+        except (OSError,ValueError,RuntimeError,KeyError) as exc:
+            st.session_state['answer_failed']=True
+            st.session_state['answer']=(f'分析未完成（{type(exc).__name__}）。可重试。',[],[])
+        finally:
+            slot.empty()
+    if result:=st.session_state.get('answer'):
+        st.markdown(result[0])
+        if result[2]:
+            st.caption('实际引用：'+'、'.join(result[2]))
+        for row in result[1]:
+            with st.expander(f"[{row['citation_id']}] {row['title']} · PDF 物理第 {row['page_number']} 页"):
+                st.text(row['context_excerpt'])
+                paper=store.papers.get(row['paper_id'])
+                if paper:
+                    render_pdf(paper,'qa_'+row['citation_id'],row['page_number'])
+
+
+def render_upload():
+    st.header('PDF 上传与会话检索')
+    st.caption('文件保留在当前会话，可用于原文定位。清除会话后须重新上传。')
+    uploaded=st.file_uploader('上传 PDF',type=['pdf'])
+    permitted=st.checkbox('我有权将此 PDF 的必要片段送交当前科研问答模型')
+    if uploaded and st.button('解析并加入本次会话'):
+        import fitz
+        raw=uploaded.getvalue()
+        try:
+            with fitz.open(stream=raw,filetype='pdf') as source:
+                if source.is_encrypted or len(source)>240:
+                    raise ValueError('Unsupported document')
+                pages=[p.get_text()[:12000] for p in source]
+            if not any(p.strip() for p in pages):
+                raise ValueError('No machine-readable text')
+            sha=hashlib.sha256(raw).hexdigest()
+            st.session_state['session_upload']=dict(id='SESSION-'+sha[:12],sha=sha,name=uploaded.name,
+                pages=pages,permitted=permitted)
+        except (RuntimeError,ValueError):
+            st.error('该 PDF 未能解析为可检索文本。')
+    if entry:=st.session_state.get('session_upload'):
+        st.caption(f"{entry['name']} · {len(entry['pages'])} 个物理页 · {entry['id']}")
+        text=st.text_input('查找会话原文')
+        matches=[(i,p) for i,p in enumerate(entry['pages'],1) if text and text.casefold() in p.casefold()]
+        for page, excerpt in matches[:8]:
+            with st.expander(f'物理第 {page} 页'):
+                st.text(excerpt[:2400])
+
+
+def render_formulas():
+    st.header('文献公式与理论模型')
+    from src.mechanics_cloud_models import THEORY
+    with st.expander('基础理论模型参考'):
+        for title,formula,scope in THEORY:
+            st.markdown('**'+title+'**')
+            st.latex(formula)
+            st.caption(scope)
+    query=st.text_input('搜索文献公式',value='fatigue')
+    if query.strip():
+        for row in store.search(query,layer='formula',limit=10):
+            with st.expander(f"{row['title']} · 物理第 {row['page']} 页"):
+                st.text(row['body'][:1600])
+                render_pdf(store.papers[row['pid']],'formula_'+row['id'],row['page'])
+
+
+sign_in()
+try:
+    store=get_store(secret('TFC_CLOUD_INDEX_URL'),secret('TFC_CLOUD_INDEX_SHA256'),
+                    secret('TFC_PRIVATE_RAG_BEARER_TOKEN'))
+except (OSError,ValueError,RuntimeError,KeyError) as exc:
+    st.error(f'云端文献资产未完成校验（{type(exc).__name__}）。')
+    st.stop()
+
+with st.sidebar:
+    st.title('TitaniumFatigueChat')
+    counts=store.manifest['counts']
+    for label,key in [('文献总数','papers'),('DeepSeek 完整审读','paper_read'),('历史全页阅读','paper_historical'),
+                      ('获准全文 RAG','paper_full_text'),('获准证据图谱','paper_graph'),('可访问完整 PDF','paper_pdf')]:
+        st.metric(label,counts[key])
+    view=st.radio('工作区',('智能分析','文献库','知识图谱','公式与理论模型','会话上传'))
+    if st.button('退出登录'):
+        st.session_state.clear()
+        st.rerun()
+    st.caption('当前云端快照 '+store.manifest['accepted_commit'][:7])
+
+if view=='文献库':
+    st.header('统一文献知识库')
+    q=st.text_input('标题、DOI 或文献 ID').strip().casefold()
+    options=[p for p,row in store.papers.items() if q in (p+' '+row['title']+' '+str(row.get('doi') or '')).casefold()]
+    st.caption(f'匹配 {len(options)} 篇')
+    if options:
+        p=st.selectbox('文献',options,format_func=lambda i:store.papers[i]['title'])
+        paper=store.papers[p]
+        st.subheader(paper['title'])
+        st.caption(f"{p} · {paper.get('doi') or '未核实 DOI'} · {paper['review']}")
+        render_pdf(paper,'library')
+elif view=='知识图谱':
+    render_graph()
+elif view=='公式与理论模型':
+    render_formulas()
+elif view=='会话上传':
+    render_upload()
+else:
+    render_qa()

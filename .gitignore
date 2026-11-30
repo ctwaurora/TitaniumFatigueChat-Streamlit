@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+.env
+*.sqlite*
+*.pdf
+*.zip
