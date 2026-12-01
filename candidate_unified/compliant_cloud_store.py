@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
@@ -22,6 +23,31 @@ def digest(path: Path) -> str:
     return h.hexdigest()
 
 
+def download_rejection(response, origin):
+    status = response.status_code
+    reason = 'refused'
+    if response.headers.get('X-RateLimit-Remaining') == '0':
+        reason = 'rate-limit'
+    elif response.headers.get('Retry-After'):
+        reason = 'retry-later'
+    elif status in (401, 403, 404):
+        content = response.raw.read(4096, decode_content=True)
+        if origin == 'api':
+            try:
+                message = str(json.loads(content).get('message', '')).casefold()
+            except (ValueError, AttributeError):
+                message = ''
+            if 'not accessible by personal access token' in message:
+                reason = 'token-permissions'
+            elif 'bad credentials' in message:
+                reason = 'bad-credentials'
+            elif 'rate limit' in message:
+                reason = 'rate-limit'
+        elif any(marker in content for marker in (b'AuthenticationFailed',b'ExpiredToken',b'RequestExpired')):
+            reason = 'signed-download-rejected'
+    return ValueError(f'Private asset {origin} HTTP {status} ({reason})')
+
+
 def fetch_asset(url: str, expected: str, token: str, destination: Path,
                 *, expected_size: int | None = None, limit: int = 512 * 1024 * 1024) -> Path:
     if not ASSET_URL.fullmatch(url) or not re.fullmatch(r"[0-9a-f]{64}", expected) or not token:
@@ -40,6 +66,7 @@ def fetch_asset(url: str, expected: str, token: str, destination: Path,
                                    "X-GitHub-Api-Version": "2022-11-28",
                                    "Authorization": "Bearer " + token}, stream=True,
                                    allow_redirects=False, timeout=(12, 90))
+            origin = 'api'
             try:
                 if response.is_redirect:
                     redirect = response.headers["Location"]
@@ -50,8 +77,9 @@ def fetch_asset(url: str, expected: str, token: str, destination: Path,
                         raise ValueError("Unexpected private asset redirect")
                     response.close()
                     response = session.get(redirect, stream=True, allow_redirects=False, timeout=(12,90))
+                    origin = 'download'
                 if response.status_code != 200:
-                    raise ValueError("Private asset HTTP " + str(response.status_code))
+                    raise download_rejection(response, origin)
                 h = hashlib.sha256()
                 with temporary.open("wb") as output:
                     for block in response.iter_content(1024 * 1024):

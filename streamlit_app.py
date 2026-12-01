@@ -123,6 +123,13 @@ def get_store(index_url,index_sha,token):
 
 def mount_error_detail(error):
     reason=str(error)
+    if transport:=re.fullmatch(r'Private asset (api|download) HTTP ([1-5][0-9]{2}) \(([a-z-]+)\)',reason):
+        endpoint='GitHub API' if transport[1]=='api' else '签名下载地址'
+        category={
+            'rate-limit':'请求限额', 'retry-later':'暂时限制', 'token-permissions':'令牌无权读取此工件',
+            'bad-credentials':'令牌无效', 'signed-download-rejected':'签名未获接受', 'refused':'请求被拒绝',
+        }.get(transport[3],'下载失败')
+        return f'{endpoint} HTTP {transport[2]}，{category}'
     if status:=re.fullmatch(r'Private asset HTTP ([1-5][0-9]{2})',reason):
         return f'GitHub 工件读取返回 HTTP {status[1]}'
     return {
