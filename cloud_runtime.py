@@ -100,7 +100,8 @@ def adapt(name,m):
                 trace=scope['type']=='http' and scope.get('path','').startswith('/_tfc/')
                 if trace:
                     print('TFC_AUTH_REQUEST',scope.get('method'),scope.get('path'),
-                        'cookie_names',sorted(m.HTTPConnection(scope).cookies),flush=True)
+                        'cookie_names',sorted(m.HTTPConnection(scope).cookies),
+                        'header_names',sorted(k.decode('latin1') for k,v in scope['headers']),flush=True)
                 # Community Cloud still probes the pre-1.57 health URL.
                 # Route it to Streamlit's real readiness check; keep every
                 # application and PDF route behind the original session gate.
