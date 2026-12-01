@@ -116,6 +116,23 @@ def adapt(name,m):
                     traceback.print_exc()
                     raise
         m.SessionBoundary=CloudSessionBoundary
+        original_valid_form=m._valid_form
+        def cloud_valid_form(connection,values):
+            public='https://titaniumfatiguechat-full.streamlit.app'
+            origin=connection.headers.get('origin','')
+            saved=connection.cookies.get(m.FORM_COOKIE,'')
+            sent=values.get('csrf','')
+            print('TFC_FORM_CHECK',{'origin':origin,'host':connection.headers.get('host',''),
+                'cookie_present':bool(saved),'token_equal':bool(saved and m.hmac.compare_digest(saved,sent))},flush=True)
+            if origin==public:
+                # The Cloud reverse proxy replaces Host with its upstream.
+                # Accept only this configured public origin, and still run
+                # the original double-submit token check unchanged.
+                headers=[(k,v) for k,v in connection.scope['headers'] if k.lower()!=b'host']
+                headers.append((b'host',b'titaniumfatiguechat-full.streamlit.app'))
+                connection=m.HTTPConnection({**connection.scope,'headers':headers})
+            return original_valid_form(connection,values)
+        m._valid_form=cloud_valid_form
         html_response=m._html
         def cloud_html(body,status=200):
             body=body.replace('action="/_tfc/','action="/~/+/_tfc/').replace('href="/"','href="/~/+/"')
