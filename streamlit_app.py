@@ -5,11 +5,13 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import time
 
 import streamlit as st
 
 from cloud_store import mount
+from cloud_session import login_session
 
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='TitaniumFatigueChat',layout='wide')
@@ -38,7 +40,7 @@ def secret(key):
 def gate():
     from collections import deque
     import threading
-    return deque(maxlen=120),threading.Lock()
+    return deque(maxlen=120),{},threading.Lock()
 
 
 def sign_in():
@@ -46,14 +48,31 @@ def sign_in():
     if len(password)<16:
         st.error('应用尚未配置独立访问密码。')
         st.stop()
-    if st.session_state.get('signed_in_until',0)>time.time():
-        return
+    browser=login_session(
+        data={
+            'write':st.session_state.get('auth_write'),
+            'clear':st.session_state.pop('auth_clear',False),
+        },
+        key='tfc_browser_login',
+        default={'token':''},
+        on_token_change=lambda:None,
+    )
+    if browser.token and browser.token==st.session_state.get('auth_write'):
+        st.session_state.pop('auth_write',None)
+    failures,sessions,lock=gate()
+    token=st.session_state.get('auth_session') or browser.token
+    if isinstance(token,str) and len(token)==43:
+        with lock:
+            expiry=sessions.get(hmac.digest(password.encode(),token.encode(),'sha256'),0)
+        if expiry>time.monotonic():
+            st.session_state['auth_session']=token
+            return
+    st.session_state.pop('auth_session',None)
     st.title('科研助手登录')
-    with st.form('login'):
+    with st.form('login',clear_on_submit=True):
         submitted=st.text_input('访问密码',type='password')
         go=st.form_submit_button('登录',type='primary')
     if go:
-        failures,lock=gate()
         with lock:
             now=time.monotonic()
             while failures and now-failures[0]>90:
@@ -62,11 +81,26 @@ def sign_in():
                 st.error('尝试过于频繁，请稍后重试。')
                 st.stop()
             if hmac.compare_digest(submitted.encode(),password.encode()):
-                st.session_state['signed_in_until']=time.time()+8*3600
+                while sessions and (next(iter(sessions.values()))<=now or len(sessions)>=1024):
+                    del sessions[next(iter(sessions))]
+                token=secrets.token_urlsafe(32)
+                sessions[hmac.digest(password.encode(),token.encode(),'sha256')]=now+8*3600
+                st.session_state['auth_session']=token
+                st.session_state['auth_write']=token
                 st.rerun()
             failures.append(now)
         st.error('访问密码不正确。')
     st.stop()
+
+
+def sign_out():
+    _,sessions,lock=gate()
+    token=st.session_state['auth_session']
+    password=secret('APP_PASSWORD')
+    with lock:
+        sessions.pop(hmac.digest(password.encode(),token.encode(),'sha256'),None)
+    st.session_state.clear()
+    st.session_state['auth_clear']=True
 
 
 @st.cache_resource(max_entries=1,show_spinner='正在核对云端文献快照…')
@@ -281,9 +315,7 @@ with st.sidebar:
                       ('获准全文 RAG','paper_full_text'),('获准证据图谱','paper_graph'),('可访问完整 PDF','paper_pdf')]:
         st.metric(label,counts[key])
     view=st.radio('工作区',('智能分析','文献库','知识图谱','公式与理论模型','会话上传'))
-    if st.button('退出登录'):
-        st.session_state.clear()
-        st.rerun()
+    st.button('退出登录',on_click=sign_out)
     st.caption('当前云端快照 '+store.manifest['accepted_commit'][:7])
 
 if view=='文献库':
