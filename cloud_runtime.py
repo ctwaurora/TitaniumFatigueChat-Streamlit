@@ -98,7 +98,9 @@ def adapt(name,m):
         class CloudSessionBoundary(original_boundary):
             async def __call__(self,scope,receive,send):
                 trace=scope['type']=='http' and scope.get('path','').startswith('/_tfc/')
-                if trace: print('TFC_AUTH_REQUEST',scope.get('method'),scope.get('path'),flush=True)
+                if trace:
+                    print('TFC_AUTH_REQUEST',scope.get('method'),scope.get('path'),
+                        'cookie_names',sorted(m.HTTPConnection(scope).cookies),flush=True)
                 # Community Cloud still probes the pre-1.57 health URL.
                 # Route it to Streamlit's real readiness check; keep every
                 # application and PDF route behind the original session gate.
