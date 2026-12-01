@@ -89,6 +89,11 @@ def compile_original(name,path):
 def adapt(name,m):
     if name=='src.local_state_io':m.publication_session=immutable_session
     elif name=='candidate_unified.web_session' and os.environ.get('TFC_COMMUNITY_CLOUD')=='1':
+        # Cloud scopes proxied Set-Cookie paths under /~/+/. __Host- cookies
+        # require Path=/ and are therefore rejected by the browser. Keep
+        # Secure, HttpOnly, SameSite=Strict and no Domain from the original.
+        m.COOKIE='__Secure-tfc-cloud-session'
+        m.FORM_COOKIE='__Secure-tfc-cloud-form'
         original_boundary=m.SessionBoundary
         class CloudSessionBoundary(original_boundary):
             async def __call__(self,scope,receive,send):
