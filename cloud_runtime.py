@@ -136,6 +136,11 @@ def adapt(name,m):
             # only that readiness event to the same-origin parent.
             handshake="parent.postMessage({stCommVersion:1,type:'GUEST_READY',guestReadyAt:Date.now()},location.origin);"
             response=html_response(body+'<script>'+handshake+'</script>',status)
+            # Cloud replaces non-2xx authentication HTML with its generic 500
+            # page. Keep the original error form visible; the original login
+            # branch still rejects credentials and issues no session cookie.
+            if status in (401,429,503):
+                response.status_code=200
             script_hash=base64.b64encode(hashlib.sha256(handshake.encode()).digest()).decode()
             # Community Cloud embeds its application in a same-origin frame.
             response.headers['Content-Security-Policy']=response.headers['Content-Security-Policy'].replace("frame-ancestors 'none'","frame-ancestors 'self'")+"; script-src 'sha256-"+script_hash+"'"
