@@ -13,6 +13,7 @@ import streamlit as st
 
 from cloud_store import mount
 from cloud_session import login_session
+from cloud_planning import FIELDS, evidence_section, planned_steps, planning_prompt
 
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='TitaniumFatigueChat',layout='wide')
@@ -263,11 +264,12 @@ def render_qa():
         submitted=st.form_submit_button('开始分析',type='primary')
     slot=st.empty()
     retry=False
-    if st.session_state.get('answer_failed'):
+    if st.session_state.get('answer_mode')==mode and st.session_state.get('answer_failed'):
         retry=st.button('重试本次问题',key='retry_qa')
     if (submitted or retry) and question.strip():
         started=time.perf_counter()
         st.session_state['last_question']=question
+        st.session_state['answer_mode']=mode
         st.session_state.pop('answer',None)
         st.session_state['answer_failed']=False
         slot.markdown('<div class="tfc-loading" role="status">正在检索文献并生成回答…<i style="width:96%"></i><i style="width:78%"></i><i style="width:91%"></i><i style="width:58%"></i></div>',
@@ -283,29 +285,41 @@ def render_qa():
                                   page=selected,title=upload['name'],body=upload['pages'][selected-1])]
             rows=evidence_rows(records)
             if not rows:
-                st.session_state['answer']=('本次检索在获准全文层中未找到可核对的证据。',[],[])
+                st.session_state['answer']=('本次检索在获准全文层中未找到可核对的证据。',[],[],{})
             else:
                 from src.deepseek_client import DeepSeekClient
                 from src.qa_generation import generate
-                prompt=(MODES[mode]+' 每条引文附 [S编号]。实验建议和假设明确标注为拟议。'
-                        '严格区分未断下限、频率下降、断裂寿命、萌生与扩展。')
+                is_plan=mode in FIELDS
+                prompt=(planning_prompt(mode) if is_plan else MODES[mode]+' 每条引文附 [S编号]。')
+                prompt+=' 严格区分未断下限、频率下降、断裂寿命、萌生与扩展。'
                 outcome=generate(question,'hypothesis' if mode=='假设生成' else 'scientific_analysis',
                     rows,{'sources':[{'scope':{'experiment_group':None,'observations':[]}} for r in rows]},
-                    prompt,DeepSeekClient,resolve_pdf=resolve_evidence_pdf)
+                    prompt,DeepSeekClient,resolve_pdf=resolve_evidence_pdf,
+                    evidence_section=evidence_section if is_plan else None)
+                plan=planned_steps(mode,outcome.raw_answer) if is_plan and outcome.used else {}
                 if outcome.failure or not outcome.executed or not outcome.used:
                     st.session_state['answer_failed']=True
                     answer='本次生成未形成通过引用核对的结论。可重试，或查看下方已按 PDF 物理页定位的原文。'
                 else:
                     answer=outcome.answer
-                st.session_state['answer']=(answer,rows,sorted(outcome.used))
+                    if is_plan and len(plan)<len(FIELDS[mode]):
+                        st.session_state['answer_failed']=True
+                        answer+='\n\n部分拟议内容未满足格式或证据边界要求，可重试。'
+                st.session_state['answer']=(answer,rows,sorted(outcome.used),plan)
         except (OSError,ValueError,RuntimeError,KeyError) as exc:
             st.session_state['answer_failed']=True
-            st.session_state['answer']=(f'分析未完成（{type(exc).__name__}）。可重试。',[],[])
+            st.session_state['answer']=(f'分析未完成（{type(exc).__name__}）。可重试。',[],[],{})
         finally:
             slot.empty()
             log_runtime('analysis workflow',started)
-    if result:=st.session_state.get('answer'):
+    if st.session_state.get('answer_mode')==mode and (result:=st.session_state.get('answer')):
         st.markdown(result[0])
+        if len(result)>3 and result[3]:
+            st.subheader('拟议研究记录')
+            st.caption('以下是待验证的研究建议。已核对的文献事实和实际引文列在同一回答中。')
+            for label,text in result[3].items():
+                st.markdown('**'+label+'**')
+                st.text(text)
         if result[2]:
             st.caption('实际引用：'+'、'.join(result[2]))
         for row in result[1]:
