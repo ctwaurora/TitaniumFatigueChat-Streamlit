@@ -92,6 +92,8 @@ def adapt(name,m):
         original_boundary=m.SessionBoundary
         class CloudSessionBoundary(original_boundary):
             async def __call__(self,scope,receive,send):
+                trace=scope['type']=='http' and scope.get('path','').startswith('/_tfc/')
+                if trace: print('TFC_AUTH_REQUEST',scope.get('method'),scope.get('path'),flush=True)
                 # Community Cloud still probes the pre-1.57 health URL.
                 # Route it to Streamlit's real readiness check; keep every
                 # application and PDF route behind the original session gate.
@@ -99,6 +101,7 @@ def adapt(name,m):
                     scope={**scope,'path':'/_stcore/health','raw_path':b'/_stcore/health'}
                 async def cloud_send(message):
                     if message['type']=='http.response.start':
+                        if trace: print('TFC_AUTH_RESPONSE',message['status'],flush=True)
                         headers=[]
                         for key,value in message['headers']:
                             if key.lower()==b'location' and value.startswith(b'/') and not value.startswith((b'//',b'/~/+/')):
@@ -106,7 +109,12 @@ def adapt(name,m):
                             headers.append((key,value))
                         message={**message,'headers':headers}
                     await send(message)
-                return await super().__call__(scope,receive,cloud_send)
+                try:
+                    return await super().__call__(scope,receive,cloud_send)
+                except Exception:
+                    import traceback
+                    traceback.print_exc()
+                    raise
         m.SessionBoundary=CloudSessionBoundary
         html_response=m._html
         def cloud_html(body,status=200):
