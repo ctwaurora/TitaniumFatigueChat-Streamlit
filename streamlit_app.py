@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import secrets
 import time
+from zipfile import BadZipFile
 
 import streamlit as st
 
@@ -103,9 +104,21 @@ def sign_out():
     st.session_state['auth_clear']=True
 
 
+def log_runtime(stage, started):
+    try:
+        import resource
+    except ImportError:
+        return
+    peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
+    print(f'TFC Cloud {stage}: {time.perf_counter()-started:.2f}s, peak RSS {peak:.1f} MiB',flush=True)
+
+
 @st.cache_resource(max_entries=1,show_spinner='正在核对云端文献快照…')
-def get_store(index_url,index_sha,_token):
-    return mount(index_url,index_sha,_token)
+def get_store(index_url,index_sha,token):
+    started=time.perf_counter()
+    corpus=mount(index_url,index_sha,token)
+    log_runtime('snapshot mounted',started)
+    return corpus
 
 
 def render_pdf(paper,key,page=1):
@@ -121,8 +134,10 @@ def render_pdf(paper,key,page=1):
         current=st.session_state.get('pdf_preview')
         if not current or current[0]!=paper['paper_id']:
             try:
+                started=time.perf_counter()
                 with st.spinner('正在获取并校验原始 PDF…'):
                     source_path=store.pdf_path(paper['paper_id'])
+                log_runtime('PDF resolved',started)
             except Exception as exc:
                 st.error(f'获取 PDF 失败（{type(exc).__name__}），可再次尝试。')
                 return
@@ -196,6 +211,21 @@ def evidence_rows(records):
     return rows
 
 
+def resolve_evidence_pdf(row):
+    paper_id=row['paper_id']
+    pdf_sha=row['file_hash_sha256']
+    upload=st.session_state.get('session_upload')
+    if upload and upload['id']==paper_id and upload['sha']==pdf_sha and upload['permitted']:
+        return upload['raw']
+    paper=store.papers.get(paper_id)
+    if paper and paper['cloud_full_text'] and paper['cloud_pdf'] and paper['pdf_sha256']==pdf_sha:
+        try:
+            return store.pdf_path(paper_id)
+        except BadZipFile:
+            return None
+    return None
+
+
 def render_qa():
     mode=st.radio('分析功能',tuple(MODES),horizontal=True)
     current=st.session_state.get('last_question','')
@@ -207,6 +237,7 @@ def render_qa():
     if st.session_state.get('answer_failed'):
         retry=st.button('重试本次问题',key='retry_qa')
     if (submitted or retry) and question.strip():
+        started=time.perf_counter()
         st.session_state['last_question']=question
         st.session_state.pop('answer',None)
         st.session_state['answer_failed']=False
@@ -231,7 +262,7 @@ def render_qa():
                         '严格区分未断下限、频率下降、断裂寿命、萌生与扩展。')
                 outcome=generate(question,'hypothesis' if mode=='假设生成' else 'scientific_analysis',
                     rows,{'sources':[{'scope':{'experiment_group':None,'observations':[]}} for r in rows]},
-                    prompt,DeepSeekClient)
+                    prompt,DeepSeekClient,resolve_pdf=resolve_evidence_pdf)
                 if outcome.failure or not outcome.executed or not outcome.used:
                     st.session_state['answer_failed']=True
                     answer='本次生成未形成通过引用核对的结论。可重试，或查看下方已按 PDF 物理页定位的原文。'
@@ -243,6 +274,7 @@ def render_qa():
             st.session_state['answer']=(f'分析未完成（{type(exc).__name__}）。可重试。',[],[])
         finally:
             slot.empty()
+            log_runtime('analysis workflow',started)
     if result:=st.session_state.get('answer'):
         st.markdown(result[0])
         if result[2]:
@@ -272,7 +304,7 @@ def render_upload():
                 raise ValueError('No machine-readable text')
             sha=hashlib.sha256(raw).hexdigest()
             st.session_state['session_upload']=dict(id='SESSION-'+sha[:12],sha=sha,name=uploaded.name,
-                pages=pages,permitted=permitted)
+                pages=pages,permitted=permitted,raw=raw)
         except (RuntimeError,ValueError):
             st.error('该 PDF 未能解析为可检索文本。')
     if entry:=st.session_state.get('session_upload'):
@@ -305,7 +337,9 @@ try:
     store=get_store(secret('TFC_CLOUD_INDEX_URL'),secret('TFC_CLOUD_INDEX_SHA256'),
                     secret('TFC_PRIVATE_RAG_BEARER_TOKEN'))
 except (OSError,ValueError,RuntimeError,KeyError) as exc:
-    st.error(f'云端文献资产未完成校验（{type(exc).__name__}）。')
+    status=re.fullmatch(r'Private asset HTTP (401|403|404|429)',str(exc))
+    detail=f'GitHub 工件读取返回 HTTP {status[1]}' if status else type(exc).__name__
+    st.error(f'云端文献资产未完成校验（{detail}）。')
     st.stop()
 
 with st.sidebar:

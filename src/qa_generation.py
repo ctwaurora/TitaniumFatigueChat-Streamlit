@@ -140,7 +140,7 @@ class GenerationOutcome:
     table_audit: list = field(default_factory=list)
 
 
-def generate(question, intent, rows, matrix, mechanics, client_factory):
+def generate(question, intent, rows, matrix, mechanics, client_factory, *, resolve_pdf=None):
     """A bounded single generation; failures keep raw drafts and never trigger reread."""
     from src.api_keys import get_deepseek_settings
     from src.outbound_evidence import validate_outbound_prompt
@@ -173,7 +173,7 @@ def generate(question, intent, rows, matrix, mechanics, client_factory):
         if any(row.get('verify_request_citation') for row in rows):
             from src.qa_assertion_guard import validate_assertions
 
-            checked = validate_assertions(out.raw_answer, rows)
+            checked = validate_assertions(out.raw_answer, rows, resolve_pdf=resolve_pdf)
             out.answer, out.used = checked['answer'], checked['used']
             out.claim_audit = checked['claims']
             out.table_audit = checked['tables']

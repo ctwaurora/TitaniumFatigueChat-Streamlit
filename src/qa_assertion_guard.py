@@ -98,24 +98,33 @@ def _atoms(text):
         yield start, len(text), text[start:]
 
 
-def _pdf_identity(row, cache):
+def _pdf_identity(row, cache, resolve_pdf=None):
     sha = row.get("file_hash_sha256") or ""
-    path = Path(row.get("source_pdf_path") or "")
     paper = row.get("paper_id")
-    if not (paper and row.get("doc_id") and path.is_absolute()
-            and re.fullmatch(r"[0-9a-fA-F]{64}", sha)):
+    if not (paper and row.get("doc_id") and re.fullmatch(r"[0-9a-fA-F]{64}", sha)):
         return "SOURCE_IDENTITY_MISSING"
-    key = (path, sha.lower())
+    path = Path(row.get("source_pdf_path") or "")
+    key = (path, sha.lower()) if path.is_absolute() else (paper, sha.lower())
     if key not in cache:
         try:
             from src.pdf_storage import _source_digest
-            stat = path.stat()
-            if _source_digest(str(path), stat.st_mtime_ns, stat.st_size) != key[1]:
-                cache[key] = None
+            import fitz
+            source = path if path.is_absolute() else resolve_pdf(row) if resolve_pdf else None
+            if isinstance(source, bytes):
+                if hashlib.sha256(source).hexdigest() != key[1]:
+                    cache[key] = None
+                else:
+                    with fitz.open(stream=source, filetype="pdf") as pdf:
+                        cache[key] = len(pdf)
+            elif source is None or not Path(source).is_absolute():
+                return "SOURCE_IDENTITY_MISSING"
             else:
-                import fitz
-                with fitz.open(path) as pdf:
-                    cache[key] = len(pdf)
+                stat = Path(source).stat()
+                if _source_digest(str(source), stat.st_mtime_ns, stat.st_size) == key[1]:
+                    with fitz.open(source) as pdf:
+                        cache[key] = len(pdf)
+                else:
+                    cache[key] = None
         except (ValueError, OSError, RuntimeError):
             cache[key] = None
     if cache[key] is None:
@@ -270,7 +279,7 @@ def _assessment(claim, rows, *, group_ids=(), stress_context="", earlier_table_g
     return ""
 
 
-def validate_assertions(raw, rows):
+def validate_assertions(raw, rows, *, resolve_pdf=None):
     """Bind each clause/cell to its exact request sources without rewriting page numbers."""
     known = {row["citation_id"]: row for row in rows}
     counts = {key: sum(r["citation_id"] == key for r in rows) for key in known}
@@ -318,7 +327,7 @@ def validate_assertions(raw, rows):
             row = known.get(sid, {})
             page = row.get("page_number")
             excerpt = row.get("context_excerpt")
-            identity_error = "SOURCE_IDS_NOT_UNIQUE" if counts.get(sid) != 1 else _pdf_identity(row, cache)
+            identity_error = "SOURCE_IDS_NOT_UNIQUE" if counts.get(sid) != 1 else _pdf_identity(row, cache, resolve_pdf)
             page_error = "EXPLICIT_PDF_PAGE_SOURCE_MISMATCH" if pages and pages != {page} else ""
             if identity_error or page_error:
                 reasons.extend(error for error in (identity_error, page_error) if error)
