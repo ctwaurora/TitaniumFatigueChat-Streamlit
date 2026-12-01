@@ -81,6 +81,16 @@ def compile_original(name,path):
 def adapt(name,m):
     if name=='src.local_state_io':m.publication_session=immutable_session
     elif name=='candidate_unified.web_session' and os.environ.get('TFC_COMMUNITY_CLOUD')=='1':
+        original_boundary=m.SessionBoundary
+        class CloudSessionBoundary(original_boundary):
+            async def __call__(self,scope,receive,send):
+                # Community Cloud still probes the pre-1.57 health URL.
+                # Route it to Streamlit's real readiness check; keep every
+                # application and PDF route behind the original session gate.
+                if scope['type']=='http' and scope.get('path')=='/healthz':
+                    scope={**scope,'path':'/_stcore/health','raw_path':b'/_stcore/health'}
+                return await super().__call__(scope,receive,send)
+        m.SessionBoundary=CloudSessionBoundary
         html_response=m._html
         def cloud_html(body,status=200):
             response=html_response(body,status)

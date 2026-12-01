@@ -14,6 +14,7 @@ from cloud_mount import mount
 import cloud_runtime
 
 started=time.monotonic()
+print('TFC_ORIGINAL_START port='+str(st.get_option('server.port'))+' base='+str(st.get_option('server.baseUrlPath')),flush=True)
 token=st.secrets['TFC_PRIVATE_RAG_BEARER_TOKEN']
 os.environ['TFC_MENTOR_PASSWORD']=st.secrets['APP_PASSWORD']
 root,pdfs=mount(json.loads((Path(__file__).parent/'snapshot-release.json').read_text(encoding='utf8')),token)
