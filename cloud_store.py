@@ -20,6 +20,9 @@ PAGE=re.compile(r'(?:PDF\s*(?:p\.?|物理第)?\s*|物理第\s*)(\d+)',re.I)
 
 
 def mount(index_url,index_sha,token):
+    for value,label in ((index_url,'index URL'),(index_sha,'index digest'),(token,'token')):
+        if not value.strip():
+            raise ValueError(f'No RELEASE {label} configured')
     cache=Path(tempfile.gettempdir())/'tfc-community-cloud'
     index_path=fetch_asset(index_url,index_sha,token,cache/(index_sha+'.json'),limit=2*1024**2)
     index=json.loads(index_path.read_text(encoding='utf8'))

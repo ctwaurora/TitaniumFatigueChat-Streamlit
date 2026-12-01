@@ -121,6 +121,28 @@ def get_store(index_url,index_sha,token):
     return corpus
 
 
+def mount_error_detail(error):
+    reason=str(error)
+    if status:=re.fullmatch(r'Private asset HTTP ([1-5][0-9]{2})',reason):
+        return f'GitHub 工件读取返回 HTTP {status[1]}'
+    return {
+        'No RELEASE index URL configured':'缺少私有索引地址',
+        'No RELEASE index digest configured':'缺少私有索引 SHA-256',
+        'No RELEASE token configured':'缺少私有仓库读取令牌',
+        'Bad private release asset identity':'索引或工件地址、哈希格式无效',
+        'Bad private release asset size':'工件大小配置超出允许范围',
+        'Unexpected private asset redirect':'下载重定向的来源未获准',
+        'Private asset exceeds expected length':'工件下载超过预期大小',
+        'Private asset size mismatch':'工件下载大小不匹配',
+        'Private asset SHA mismatch':'GitHub 返回内容的 SHA-256 与锁定工件不同',
+        'Unexpected cloud asset index version':'索引格式版本不匹配',
+        'Unexpected core archive members':'核心工件成员清单不匹配',
+        'Core data hash mismatch':'解包后数据的 SHA-256 不匹配',
+        'Unrecognized scientific snapshot':'科研快照版本不匹配',
+        'PDF policy / manifest mismatch':'PDF 权限清单不匹配',
+    }.get(reason,type(error).__name__)
+
+
 def render_pdf(paper,key,page=1):
     if paper.get('source_url'):
         st.link_button('打开出版方原文',paper['source_url'])
@@ -337,8 +359,8 @@ try:
     store=get_store(secret('TFC_CLOUD_INDEX_URL'),secret('TFC_CLOUD_INDEX_SHA256'),
                     secret('TFC_PRIVATE_RAG_BEARER_TOKEN'))
 except (OSError,ValueError,RuntimeError,KeyError) as exc:
-    status=re.fullmatch(r'Private asset HTTP (401|403|404|429)',str(exc))
-    detail=f'GitHub 工件读取返回 HTTP {status[1]}' if status else type(exc).__name__
+    detail=mount_error_detail(exc)
+    print('TFC Cloud snapshot rejected: '+detail,flush=True)
     st.error(f'云端文献资产未完成校验（{detail}）。')
     st.stop()
 
