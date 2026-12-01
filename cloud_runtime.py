@@ -6,6 +6,7 @@ storage and lazy PDF transport. It does not replace pages or scientific skills.
 from contextlib import contextmanager
 from functools import lru_cache
 import ast
+import base64
 import hashlib
 import importlib.abc
 import importlib.util
@@ -70,6 +71,13 @@ class Paths(ast.NodeTransformer):
         if self.name=='__tfc_ui__' and isinstance(node.func,ast.Attribute) and node.func.attr=='insert' and ast.unparse(node.func.value)=='sys.path' and len(node.args)==2 and ast.unparse(node.args[1])=='str(BASE_DIR)':
             node.args[1]=ast.Constant(str(CODE))
         return self.generic_visit(node)
+    def visit_Constant(self,node):
+        if os.environ.get('TFC_COMMUNITY_CLOUD')=='1' and self.name in ('__tfc_ui__','candidate_unified.session_pdf','session_pdf') and isinstance(node.value,str):
+            value=node.value.replace('href="/_tfc/','href="/~/+/_tfc/').replace('href="/?workspace=','href="/~/+/?workspace=')
+            if self.name in ('candidate_unified.session_pdf','session_pdf') and value.startswith('/_tfc/'):
+                value='/~/+'+value
+            node.value=value
+        return node
 
 
 def compile_original(name,path):
@@ -89,13 +97,28 @@ def adapt(name,m):
                 # application and PDF route behind the original session gate.
                 if scope['type']=='http' and scope.get('path')=='/healthz':
                     scope={**scope,'path':'/_stcore/health','raw_path':b'/_stcore/health'}
-                return await super().__call__(scope,receive,send)
+                async def cloud_send(message):
+                    if message['type']=='http.response.start':
+                        headers=[]
+                        for key,value in message['headers']:
+                            if key.lower()==b'location' and value.startswith(b'/') and not value.startswith((b'//',b'/~/+/')):
+                                value=b'/~/+'+value
+                            headers.append((key,value))
+                        message={**message,'headers':headers}
+                    await send(message)
+                return await super().__call__(scope,receive,cloud_send)
         m.SessionBoundary=CloudSessionBoundary
         html_response=m._html
         def cloud_html(body,status=200):
-            response=html_response(body,status)
+            body=body.replace('action="/_tfc/','action="/~/+/_tfc/').replace('href="/"','href="/~/+/"')
+            # The Cloud shell hides its iframe until the normal Streamlit
+            # GUEST_READY handshake. Keep the original login HTML and send
+            # only that readiness event to the same-origin parent.
+            handshake="parent.postMessage({stCommVersion:1,type:'GUEST_READY',guestReadyAt:Date.now()},location.origin);"
+            response=html_response(body+'<script>'+handshake+'</script>',status)
+            script_hash=base64.b64encode(hashlib.sha256(handshake.encode()).digest()).decode()
             # Community Cloud embeds its application in a same-origin frame.
-            response.headers['Content-Security-Policy']=response.headers['Content-Security-Policy'].replace("frame-ancestors 'none'","frame-ancestors 'self'")
+            response.headers['Content-Security-Policy']=response.headers['Content-Security-Policy'].replace("frame-ancestors 'none'","frame-ancestors 'self'")+"; script-src 'sha256-"+script_hash+"'"
             return response
         m._html=cloud_html
     elif name=='src.serving_generation':
