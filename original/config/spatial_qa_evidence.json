@@ -1,0 +1,896 @@
+{
+  "schema": 1,
+  "documents": {
+    "PAPER_3576570D39051039": {
+      "pdf_sha256": "db6a7e3eac890606a7633a31529df23ed975edfd93a0ed3f65dc5d24b070e686",
+      "records": [
+        {
+          "physical_page": 4,
+          "experiment_id": "HCF",
+          "group_id": "HCF-A",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "HCF-A",
+            "125 Hz and 0.06"
+          ],
+          "summary": "HCF-A：SLM、退火、喷丸；HIP 无；预置球形缺陷 none。",
+          "fields": {
+            "manufacturing": "SLM",
+            "heat_treatment": "annealed",
+            "surface": "shot-peened",
+            "frequency_hz": 125,
+            "stress_ratio": 0.06,
+            "loading_control": "force controlled constant amplitude sinusoidal",
+            "endpoint_type": "cycles to failure",
+            "prefabricated_defect": "none",
+            "orientation": "Z"
+          },
+          "shared_method": {
+            "applies_to": "Table 1 HCF-A through HCF-E",
+            "anchor": "All tests were carried out in force control mode"
+          }
+        },
+        {
+          "physical_page": 4,
+          "experiment_id": "HCF",
+          "group_id": "HCF-B",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "HCF-B",
+            "125 Hz and 0.06"
+          ],
+          "summary": "HCF-B：SLM、退火、喷丸；HIP 有；预置球形缺陷 none。",
+          "fields": {
+            "manufacturing": "SLM",
+            "heat_treatment": "annealed + HIP",
+            "surface": "shot-peened",
+            "frequency_hz": 125,
+            "stress_ratio": 0.06,
+            "loading_control": "force controlled constant amplitude sinusoidal",
+            "endpoint_type": "cycles to failure",
+            "prefabricated_defect": "none",
+            "orientation": "Z"
+          },
+          "shared_method": {
+            "applies_to": "Table 1 HCF-A through HCF-E",
+            "anchor": "All tests were carried out in force control mode"
+          }
+        },
+        {
+          "physical_page": 4,
+          "experiment_id": "HCF",
+          "group_id": "HCF-C",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "HCF-C",
+            "125 Hz and 0.06"
+          ],
+          "summary": "HCF-C：SLM、退火、喷丸；HIP 有；预置球形缺陷 1.0 mm。",
+          "fields": {
+            "manufacturing": "SLM",
+            "heat_treatment": "annealed + HIP",
+            "surface": "shot-peened",
+            "frequency_hz": 125,
+            "stress_ratio": 0.06,
+            "loading_control": "force controlled constant amplitude sinusoidal",
+            "endpoint_type": "cycles to failure",
+            "prefabricated_defect": "1.0 mm",
+            "orientation": "Z"
+          },
+          "shared_method": {
+            "applies_to": "Table 1 HCF-A through HCF-E",
+            "anchor": "All tests were carried out in force control mode"
+          }
+        },
+        {
+          "physical_page": 4,
+          "experiment_id": "HCF",
+          "group_id": "HCF-D",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "HCF-D",
+            "125 Hz and 0.06"
+          ],
+          "summary": "HCF-D：SLM、退火、喷丸；HIP 有；预置球形缺陷 2.0 mm。",
+          "fields": {
+            "manufacturing": "SLM",
+            "heat_treatment": "annealed + HIP",
+            "surface": "shot-peened",
+            "frequency_hz": 125,
+            "stress_ratio": 0.06,
+            "loading_control": "force controlled constant amplitude sinusoidal",
+            "endpoint_type": "cycles to failure",
+            "prefabricated_defect": "2.0 mm",
+            "orientation": "Z"
+          },
+          "shared_method": {
+            "applies_to": "Table 1 HCF-A through HCF-E",
+            "anchor": "All tests were carried out in force control mode"
+          }
+        },
+        {
+          "physical_page": 4,
+          "experiment_id": "HCF",
+          "group_id": "HCF-E",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "HCF-E",
+            "125 Hz and 0.06"
+          ],
+          "summary": "HCF-E：wrought、退火、喷丸；HIP 无；预置球形缺陷 none。",
+          "fields": {
+            "manufacturing": "wrought",
+            "heat_treatment": "annealed",
+            "surface": "shot-peened",
+            "frequency_hz": 125,
+            "stress_ratio": 0.06,
+            "loading_control": "force controlled constant amplitude sinusoidal",
+            "endpoint_type": "cycles to failure",
+            "prefabricated_defect": "none",
+            "orientation": "UNKNOWN"
+          },
+          "shared_method": {
+            "applies_to": "Table 1 HCF-A through HCF-E",
+            "anchor": "All tests were carried out in force control mode"
+          }
+        },
+        {
+          "physical_page": 4,
+          "experiment_id": "FCG",
+          "group_id": null,
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "at a frequency of 10 Hz"
+          ],
+          "summary": "裂纹扩展速率测试用 10 Hz、R=0.06，测裂纹长度和周次，属 FCG。",
+          "fields": {
+            "frequency_hz": 10,
+            "stress_ratio": 0.06,
+            "endpoint_type": "crack growth"
+          }
+        },
+        {
+          "physical_page": 5,
+          "experiment_id": "HCF",
+          "group_id": null,
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "by factors of 7.92 and 6.96",
+            "Table 2. Fatigue data analysis for the SLM and wrought",
+            "the observed large variability",
+            "fatigue reliability of these HIP-processed SLM specimens is not obviously enhanced"
+          ],
+          "summary": "HCF-B 对 HCF-A 的 HIP 总处理比较：论文报告名义最大应力 700 MPa 和 750 MPa 下的平均寿命分别为对应基线的 7.92 和 6.96 倍。作者同时指出离散较大、可靠性未明显提升；结果限于本文 SLM 组及试验条件。",
+          "fields": {
+            "comparison_groups": ["HCF-A", "HCF-B"],
+            "nominal_maximum_stresses_MPa": [700, 750],
+            "reported_mean_life_ratios": [7.92, 6.96],
+            "reported_life_variability": "large",
+            "reliability_qualification": "not_obviously_enhanced"
+          }
+        },
+        {
+          "physical_page": 9,
+          "experiment_id": "FCG",
+          "group_id": null,
+          "role": "AUTHOR_INTERPRETATION",
+          "anchors": ["Group FCG-A exhibits a lower da/dN than group FCG-B",
+                      "is suggested to become less anisotropic",
+                      "at the low ∆K region",
+                      "the observed variability suggests that the fatigue crack growth reliability",
+                      "material is not improved",
+                      "not comparable to traditional wrought material in fatigue crack growth reliability"],
+          "summary": "Fig. 7 的直接结果为同一 ΔK 下 FCG-A 的 da/dN 低于 FCG-B。作者据图提出 HIP 后各向异性可能减弱，并指出低 ΔK 区的扩展阻力改善。作者根据观察到的变异，提示裂纹扩展可靠性未改善，并指出 SLM 在该可靠性上不能与传统锻材相比。该指标为长裂纹扩展，不提供独立裂纹萌生寿命。",
+          "fields": {"endpoint_type": "crack growth", "reported_life_variability": "observed",
+                     "reliability_qualification": "variability_suggests_no_improvement",
+                     "wrought_reliability_comparison": "not_comparable"}
+        },
+        {
+          "physical_page": 10,
+          "experiment_id": "HCF",
+          "group_id": null,
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "average fatigue life of the specimens",
+            "fatigue crack initiated from the interior"
+          ],
+          "summary": "内部起裂与表面起裂来自断口定位，作者比较的是总疲劳寿命，未用这些数据测量独立萌生寿命。",
+          "fields": {}
+        },
+        {
+          "physical_page": 10,
+          "experiment_id": "HCF",
+          "group_id": null,
+          "role": "AUTHOR_INTERPRETATION",
+          "anchors": [
+            "which could explain their"
+          ],
+          "summary": "局部较粗组织可解释提前失效是作者可能性解释；区分 HIP 处理总体对照和孔隙、显微组织、残余应力的机制分解。",
+          "fields": {}
+        }
+      ]
+    },
+    "PAPER_078957D521602C16": {
+      "pdf_sha256": "f15d959b58a1226bf5290e8d3fc24998a6c465b69b357bd7564a6733d1705054",
+      "records": [
+        {
+          "physical_page": 3,
+          "experiment_id": "HCF",
+          "group_id": null,
+          "role": "CITED_PRIOR_EXPERIMENT",
+          "anchors": [
+            "Junet et al.",
+            "produced an artificial defect inside a specimen"
+          ],
+          "summary": "人工内部缺陷、不同气体/真空是 Junet 等 [31,32] 的被引用试件，归于前报。",
+          "fields": {},
+          "origin_reference": "Junet et al. [31,32]"
+        },
+        {
+          "physical_page": 3,
+          "experiment_id": "HCF",
+          "group_id": "AM-machined",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "printed and stress-relieved by",
+            "designed gauge length and diameter"
+          ],
+          "summary": "本研究由 Materialise 打印和消应力，CNC 去除标距/过渡段 2 mm，六角夹持端保留 as-built；标距 8 mm、直径 4 mm。",
+          "fields": {
+            "manufacturing": "AM printed; process subtype UNKNOWN in verified method excerpt",
+            "heat_treatment": "stress relieved; schedule UNKNOWN",
+            "surface": "CNC machined gauge and transition",
+            "geometry": "8 mm gauge length, 4 mm diameter"
+          }
+        },
+        {
+          "physical_page": 3,
+          "experiment_id": "HCF",
+          "group_id": "AM-machined",
+          "role": "AUTHOR_INTERPRETATION",
+          "anchors": [
+            "Fatigue crack growth rates in air and in vacuum"
+          ],
+          "summary": "空气与真空裂纹扩展率属于基于 Hartman–Schijve 的寿命预测建模区分，SEM 起裂位置才是直接观察。",
+          "fields": {}
+        },
+        {
+          "physical_page": 4,
+          "experiment_id": "HCF",
+          "group_id": "AM-machined",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Axial fatigue testing",
+            "INSTRON ElectroPuls E10000"
+          ],
+          "summary": "本研究为轴向疲劳、INSTRON ElectroPuls E10000、stereo-DIC；闭环控制变量、频率在所核对方法段未确定。",
+          "fields": {
+            "loading": "axial fatigue with stereo-DIC",
+            "not_stated_in_method_step_ii": ["frequency_hz", "loading_control", "cooling", "temperature"]
+          }
+        },
+        {
+          "physical_page": 4,
+          "experiment_id": "IMAGING",
+          "group_id": null,
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Two groups of the parameters listed in Table 1"
+          ],
+          "summary": "表1的 Group 1/2 是 Micro-CT 成像设置。电压、曝光时间、投影数、体素尺寸均留在成像作用域。",
+          "fields": {}
+        },
+        {
+          "physical_page": 5,
+          "experiment_id": "HCF",
+          "group_id": "AM-machined",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Post-mortem examination of the fractured specimen",
+            "Two stress ratios of 0.1 and -1"
+          ],
+          "summary": "27 个试件均做 HCF 及 stereo-DIC；14 个做 Micro-CT。SEM 观察断口、测主导起裂缺陷。R=0.1 和 −1 是试验分组范围，试件级 R 取自结果行。",
+          "fields": {}
+        },
+        {
+          "physical_page": 6,
+          "experiment_id": "HCF",
+          "group_id": "AM-machined",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Table 2: Testing conditions of AM Ti-6Al-4V"
+          ],
+          "summary": "表2试件121逐列读取；Micro-CT 勾选带上标1，lₙ=0 μm、√area=96 μm，FEM最大/最小为732/118 MPa。",
+          "fields": {
+            "endpoint_type": "fracture cycles"
+          },
+          "specimen_id": "121",
+          "feature": "han_table2"
+        },
+        {
+          "physical_page": 7,
+          "experiment_id": "IMAGING",
+          "group_id": null,
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "represents the sample was CT-scanned",
+            "the dominant defect was inclusion"
+          ],
+          "summary": "表2脚注：勾选表示已扫描，上标1/2引用表1成像组；12*、29* 的 * 表示主导缺陷为夹杂。",
+          "fields": {},
+          "feature": "han_table2_notes"
+        }
+      ]
+    },
+    "PAPER_447C966034120E72": {
+      "pdf_sha256": "d9ccd911483f5a79d3287f044174f6c18c446a8059501d56cd4209cbfec3d684",
+      "records": [
+        {
+          "physical_page": 3,
+          "experiment_id": "frequency-geometry-fatigue",
+          "group_id": "HC",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Three kinds of specimens with different geometry shapes",
+            "MTS Landmark servohydraulic test system at room temperature",
+            "Figure 3. Shape and dimensions (in mm) of specimens for fatigue test",
+            "Before fatigue test, the surface"
+          ],
+          "summary": "HC：Ti-6Al-2Sn-2Zr-3Mo-X，磨抛，hourglass，MTS Landmark servohydraulic，35 Hz、R=−1、室温。Fig. 3(a)：最小直径 5 mm、过渡半径 20 mm。该方法段未说明 HC 的冷却方式。",
+          "fields": {
+            "surface": "ground and polished",
+            "frequency_hz": 35,
+            "stress_ratio": -1,
+            "geometry": "hourglass",
+            "minimum_diameter_mm": 5,
+            "transition_radius_mm": 20,
+            "loading": "MTS Landmark servohydraulic",
+            "temperature": "room temperature",
+            "cooling": "UNKNOWN",
+            "not_stated_in_page_method": ["manufacturing_schedule", "loading_control", "cooling"],
+            "loading_control": "UNKNOWN"
+          }
+        },
+        {
+          "physical_page": 3,
+          "experiment_id": "frequency-geometry-fatigue",
+          "group_id": "HU",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Three kinds of specimens with different geometry shapes",
+            "compressive cold air was used",
+            "Figure 3. Shape and dimensions (in mm) of specimens for fatigue test",
+            "Before fatigue test, the surface"
+          ],
+          "summary": "HU：Ti-6Al-2Sn-2Zr-3Mo-X，磨抛，hourglass，USF-2000 ultrasonic，20 kHz、R=−1，室温空气、连续加载，使用压缩冷空气降温。Fig. 3(b)：最小直径 3 mm、过渡半径 16 mm。",
+          "fields": {
+            "surface": "ground and polished",
+            "frequency_hz": 20000,
+            "stress_ratio": -1,
+            "geometry": "hourglass",
+            "minimum_diameter_mm": 3,
+            "transition_radius_mm": 16,
+            "loading": "USF-2000 ultrasonic",
+            "temperature": "room temperature",
+            "cooling": "compressed cold air",
+            "environment": "air",
+            "continuous": true,
+            "not_stated_in_page_method": ["manufacturing_schedule", "loading_control"],
+            "loading_control": "UNKNOWN"
+          }
+        },
+        {
+          "physical_page": 3,
+          "experiment_id": "frequency-geometry-fatigue",
+          "group_id": "DU",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Three kinds of specimens with different geometry shapes",
+            "compressive cold air was used",
+            "Figure 3. Shape and dimensions (in mm) of specimens for fatigue test",
+            "Before fatigue test, the surface"
+          ],
+          "summary": "DU：Ti-6Al-2Sn-2Zr-3Mo-X，磨抛，dogbone，USF-2000 ultrasonic，20 kHz、R=−1，室温空气、连续加载，使用压缩冷空气降温。Fig. 3(c)：最小直径 3 mm、过渡半径 6.9 mm、中间等直段 4 mm。",
+          "fields": {
+            "surface": "ground and polished",
+            "frequency_hz": 20000,
+            "stress_ratio": -1,
+            "geometry": "dogbone",
+            "minimum_diameter_mm": 3,
+            "transition_radius_mm": 6.9,
+            "parallel_length_mm": 4,
+            "loading": "USF-2000 ultrasonic",
+            "temperature": "room temperature",
+            "cooling": "compressed cold air",
+            "environment": "air",
+            "continuous": true,
+            "not_stated_in_page_method": ["manufacturing_schedule", "loading_control"],
+            "loading_control": "UNKNOWN"
+          }
+        },
+        {
+          "physical_page": 4,
+          "experiment_id": "frequency-geometry-fatigue",
+          "group_id": "HC",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "stress concentration factor 1.05 was incorporated"
+          ],
+          "summary": "HC 应力幅已计入 Kt=1.05；不得重复乘。",
+          "fields": {}
+        },
+        {
+          "physical_page": 4,
+          "experiment_id": "frequency-geometry-fatigue",
+          "group_id": null,
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "fatigue failure initiates not only from the specimen surface"
+          ],
+          "summary": "相关 SEM 断口观察到表面和内部起裂；部分超声断口因末期升温烧损，不能定位起裂。",
+          "fields": {}
+        },
+        {
+          "physical_page": 5,
+          "experiment_id": "frequency-geometry-fatigue",
+          "group_id": "HU",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Table 1. Original experimental data",
+            "the specimen remained unbroken"
+          ],
+          "summary": "HU 记录 610 MPa/5×10⁸、590 MPa/10⁹、560 MPa/10⁹ 为未断右删失下界。",
+          "fields": {
+            "endpoint_type": "RIGHT_CENSORED_RUNOUT",
+            "stress_quantity": "stress amplitude",
+            "observations": [
+              [
+                610,
+                500000000
+              ],
+              [
+                590,
+                1000000000
+              ],
+              [
+                560,
+                1000000000
+              ]
+            ],
+            "units": [
+              "MPa stress amplitude",
+              "cycles"
+            ]
+          }
+        },
+        {
+          "physical_page": 5,
+          "experiment_id": "frequency-geometry-fatigue",
+          "group_id": "DU",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": ["DU Specimen", "σa (MPa)"],
+          "summary": "物理第5页 Table 1 的 DU 栏以应力幅 σa（MPa）报告 S-N 数据。",
+          "fields": {"stress_quantity": "stress amplitude"}
+        }
+      ]
+    },
+    "PAPER_1499CE12DFB6A36F": {
+      "pdf_sha256": "2253e891fd30ed8b2c23f2403e2c37e2e4daf20ddcc10315988bb119171904b4",
+      "records": [
+        {
+          "physical_page": 2,
+          "experiment_id": "WAAM-HCF",
+          "group_id": "vertical",
+          "role": "REANALYSIS_OF_PRIOR_SPECIMENS",
+          "anchors": [
+            "previously optimised",
+            "at 50 Hz frequency"
+          ],
+          "summary": "Grade 5 Ti64 WAAM 墙体取 Z 向试件，标距18 mm×直径6 mm，4000 grit 抛光，恒应力幅、50 Hz、R=0.1。",
+          "fields": {
+            "manufacturing": "WAAM",
+            "heat_treatment": "as-built material; HIP not established",
+            "surface": "polished gauge",
+            "frequency_hz": 50,
+            "stress_ratio": 0.1,
+            "loading_control": "constant stress amplitude",
+            "endpoint_type": "cycles to fracture",
+            "nominal_alloy": "Ti-6Al-4V"
+          },
+          "origin_reference": "Biswal et al. [22]"
+        },
+        {
+          "physical_page": 5,
+          "experiment_id": "WAAM-HCF",
+          "group_id": "selected prior specimens",
+          "role": "REANALYSIS_OF_PRIOR_SPECIMENS",
+          "anchors": [
+            "redrawn from [22]; filled symbols represent samples selected for this study"
+          ],
+          "summary": "Fig.4a 的疲劳数据重绘自 Biswal 等 [22]；本研究在其选定试件调查缺陷、断口与 EBSD，归属需保留，不能按独立疲劳样本重复计数。",
+          "fields": {
+            "nominal_alloy": "Ti-6Al-4V"
+          },
+          "origin_reference": "Biswal et al. [22]"
+        }
+      ]
+    },
+    "PAPER_883C3607838EBB61": {
+      "pdf_sha256": "9ef642bae2f325cfc3ba1b9dab8e46cd958cf807e0e013d0e47bc248e3aeb713",
+      "records": [
+        {
+          "physical_page": 2,
+          "experiment_id": "EBM-HCF",
+          "group_id": "as-built surface",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "920 ◦C ± 10 ◦C",
+            "102 MPa for 120 min"
+          ],
+          "summary": "EBM Ti–6Al–4V as-built surface 属表面状态，共同 HIP 920 ± 10 °C、102 MPa、120 min。",
+          "fields": {
+            "manufacturing": "EBM",
+            "heat_treatment": "HIP 920 ± 10 °C / 102 MPa / 120 min",
+            "surface": "as-built surface",
+            "nominal_alloy": "Ti-6Al-4V"
+          },
+          "shared_method": {
+            "applies_to": "both post-build EBM surface groups",
+            "anchor": "Post-build, these samples were subjected to a hot isostatic pressing"
+          }
+        },
+        {
+          "physical_page": 2,
+          "experiment_id": "EBM-HCF",
+          "group_id": "machined & polished",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "920 ◦C ± 10 ◦C",
+            "102 MPa for 120 min"
+          ],
+          "summary": "EBM Ti–6Al–4V machined & polished 属表面状态，共同 HIP 920 ± 10 °C、102 MPa、120 min。",
+          "fields": {
+            "manufacturing": "EBM",
+            "heat_treatment": "HIP 920 ± 10 °C / 102 MPa / 120 min",
+            "surface": "machined & polished",
+            "nominal_alloy": "Ti-6Al-4V"
+          },
+          "shared_method": {
+            "applies_to": "both post-build EBM surface groups",
+            "anchor": "Post-build, these samples were subjected to a hot isostatic pressing"
+          }
+        },
+        {
+          "physical_page": 7,
+          "experiment_id": "EBM-HCF",
+          "group_id": null,
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "R = 0.1, 5Hz"
+          ],
+          "summary": "Fig.8 将 R=0.1、5 Hz 绑定到两种 HIP EBM 表面状态。",
+          "fields": {
+            "frequency_hz": 5,
+            "stress_ratio": 0.1,
+            "nominal_alloy": "Ti-6Al-4V"
+          },
+          "shared_method": {
+            "applies_to": "as-built surface and machined & polished",
+            "anchor": "as-built and machined & polished EBM"
+          }
+        },
+        {
+          "physical_page": 6,
+          "experiment_id": "EBM-HCF",
+          "group_id": "machined & polished",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Sample 14 was able to withstand 62,229 cycles",
+            "622,229"
+          ],
+          "summary": "试件14、σmax=800 MPa 的寿命记录冲突，同一物理第6页表2为622,229周，正文为62,229周，两条原始记录均保留。",
+          "fields": {
+            "conflicting_life_records": [
+              {
+                "locator": "Table 2",
+                "cycles": 622229
+              },
+              {
+                "locator": "paragraph",
+                "cycles": 62229
+              }
+            ],
+            "nominal_alloy": "Ti-6Al-4V"
+          },
+          "specimen_id": "14"
+        },
+        {
+          "physical_page": 3,
+          "experiment_id": "EBM-HCF",
+          "group_id": null,
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Constant amplitude HCF tests were carried out",
+            "sinusoidal load control waveform",
+            "room temperature"
+          ],
+          "summary": "两表面组的 HCF 方法：恒幅正弦载荷控制、R=0.1、5 Hz、室温；直接报告于 Ednie 方法段。",
+          "fields": {
+            "nominal_alloy": "Ti-6Al-4V",
+            "loading_control": "sinusoidal load control",
+            "fatigue_frequency_hz": 5,
+            "stress_ratio_R": 0.1
+          }
+        }
+      ]
+    },
+    "PAPER_4EFDB4C1ADFB1518": {
+      "pdf_sha256": "6392657d4c2d76636d8da5e1e0f66934a22824a6db946752cc3fcf20bcd17dc1",
+      "records": [
+        {
+          "physical_page": 5,
+          "experiment_id": "axial-HCF",
+          "group_id": "HCF-fracture-or-runout",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "test frequency of 130 Hz",
+            "cycles without failure"
+          ],
+          "summary": "试验是130 Hz、室温、轴向拉压恒幅、R=−1，抛光标距 Ø8×44 mm。断裂与10⁷周未失效停试是不同记录。",
+          "fields": {
+            "manufacturing": "machined from Ø20 mm rods",
+            "surface": "sandpaper-polished gauge",
+            "frequency_hz": 130,
+            "stress_ratio": -1,
+            "loading_control": "constant-amplitude axial tension-compression",
+            "geometry": "Ø8 × 44 mm gauge",
+            "endpoint_type": [
+              "FRACTURE",
+              "RIGHT_CENSORED_RUNOUT"
+            ]
+          }
+        },
+        {
+          "physical_page": 7,
+          "experiment_id": "ultrasonic-VHCF",
+          "group_id": "VHCF",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "(20 ± 0.5) kHz",
+            "Shimadzu USF-2000"
+          ],
+          "summary": "同论文独立 VHCF 为20±0.5 kHz、R=−1，Ø15 mm棒料、35 mm标距及R36过渡，不能把其条件赋给HCF。",
+          "fields": {
+            "manufacturing": "machined from Ø15 mm rod",
+            "surface": "sandpaper polished",
+            "frequency_hz": 20000,
+            "stress_ratio": -1,
+            "geometry": "35 mm gauge, R36 transition",
+            "loading": "ultrasonic resonance"
+          }
+        },
+        {
+          "physical_page": 8,
+          "experiment_id": "ultrasonic-VHCF",
+          "group_id": "VHCF",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "The results of the very-high-cycle fatigue test",
+            "Un-fractured",
+            "fractured"
+          ],
+          "summary": "VHCF 的 Table 3 分列 fractured 和 Un-fractured。后者仅为截至表载周次仍未断裂的右删失记录，表中未断周次并不统一。本次核对没有证据将 HCF 的 10⁷ 周统一停试或另一论文的 1% 共振下降作为本组判据。",
+          "fields": {
+            "endpoint_type": "FRACTURE_OR_UNFRACTURED",
+            "common_stopping_criterion": "UNKNOWN"
+          }
+        }
+      ]
+    },
+    "PAPER_7222B3794DC04AAE": {
+      "pdf_sha256": "dfc48d35a320d0607753c2b50d18324316f7d06c01cdcae614542d3ffa838f10",
+      "records": [
+        {
+          "physical_page": 7,
+          "experiment_id": "vibration-fatigue",
+          "group_id": "UHF",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "frequency drop rate reaches to a critical value",
+            "the value of 1%"
+          ],
+          "summary": "达到共振频率下降1%即停止，属于频率下降判据；不等同完整断裂或独立测得的萌生周次。 比较组的环境温度条件不可无依据赋给 UHF。",
+          "fields": {
+            "stress_ratio": -1,
+            "loading_control": "closed-loop vibration amplitude as stress proxy",
+            "endpoint_type": "RESONANCE_FREQUENCY_DROP",
+            "test_temperature": "UNKNOWN"
+          }
+        },
+        {
+          "physical_page": 9,
+          "experiment_id": "vibration-fatigue",
+          "group_id": null,
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "about 1756 Hz and 240 Hz",
+            "120 Hz, 83.3 Hz and 20 kHz"
+          ],
+          "summary": "UHF约1756 Hz、CVF约240 Hz；比较组CA/RB/UA为120 Hz、83.3 Hz、20 kHz。",
+          "fields": {
+            "frequencies_by_group_hz": {
+              "UHF": 1756,
+              "CVF": 240,
+              "CA": 120,
+              "RB": 83.3,
+              "UA": 20000
+            }
+          }
+        },
+        {
+          "physical_page": 5,
+          "experiment_id": "vibration-fatigue",
+          "group_id": "UHF",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "A near-alpha titanium alloy TA11 alloy equivalent to Ti-8Al-1Mo-1V"
+          ],
+          "summary": "本试验合金为近 α 型 TA11，原文给出等效 Ti-8Al-1Mo-1V。",
+          "fields": {
+            "nominal_alloy": "TA11",
+            "reported_equivalent": "Ti-8Al-1Mo-1V"
+          }
+        }
+      ]
+    },
+    "PENDING_GAP-40187A4F14997815": {
+      "pdf_sha256": "2453ea8534fc691dc224354e5f61204ae0b6849a51c7218ca10e2a4afc04fa13",
+      "records": [
+        {
+          "physical_page": 4,
+          "experiment_id": "wire-preparation",
+          "group_id": null,
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "1193K for 10 hours",
+            "deformation of 1% plastic strain",
+            "873K for 1 hour"
+          ],
+          "summary": "1193 K/10 h真空热处理→1%塑性整直→873 K/1 h真空消应力；1% 属制样预变形。",
+          "fields": {
+            "manufacturing": "drawn wire",
+            "heat_treatment": "1193 K 10 h followed by straightening, then 873 K 1 h stress relief",
+            "surface": "electropolished"
+          }
+        },
+        {
+          "physical_page": 5,
+          "experiment_id": "wire-fatigue",
+          "group_id": "electropolished wire",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "load ratio of 0.1 and frequency of 60 Hz",
+            "750 MPa"
+          ],
+          "summary": "电抛光细丝约Ø0.95 mm、自由标距约50 mm、标距胶层保护，载荷控制正弦60 Hz、载荷比0.1、最大应力750 MPa。",
+          "fields": {
+            "manufacturing": "drawn wire",
+            "surface": "electropolished and cyanoacrylate-protected gauge",
+            "geometry": "approximately Ø0.95 mm, 50 mm free gauge",
+            "loading_control": "load-controlled sine",
+            "frequency_hz": 60,
+            "load_ratio": 0.1,
+            "nominal_maximum_stress_MPa": 750
+          }
+        }
+      ]
+    },
+    "PAPER_1EF9D65943440F0C": {
+      "pdf_sha256": "a1b84e6c03c23390f851533148d2b437336d606b3c36d63f871697602e7f2c26",
+      "records": [
+        {
+          "physical_page": 143,
+          "experiment_id": "review-figure",
+          "group_id": null,
+          "role": "REVIEW_CITATION",
+          "anchors": [
+            "Crack propagation plot of IN625",
+            "P2-HIP",
+            "ZY-constant"
+          ],
+          "summary": "Fig.139为 IN625 的 da/dN–ΔK 图；P2/P3 HIP、P3 SR 是综述汇编的不同处理/方向序列，YZ-overload／ZY-constant是方向与加载历史标签；非综述直接试件或Ti-6Al-4V S–N寿命。",
+          "fields": {
+            "material": "IN625",
+            "endpoint_type": "crack growth rate",
+            "source_reference_markers": [
+              "[19]",
+              "[21]"
+            ]
+          },
+          "feature": "yi_figure139"
+        }
+      ]
+    },
+    "PAPER_FC8312BF5DA4C693": {
+      "pdf_sha256": "9e08d13add349d0c5c36eca0b3770945263c5f960998fc49ea1152c4f4136062",
+      "records": [
+        {
+          "physical_page": 3,
+          "experiment_id": "EP-optimization",
+          "group_id": "cylinders",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "n° 8 dog-bone-shaped samples",
+            "electrolytic solution at room"
+          ],
+          "summary": "24个圆柱用于工艺优化；8个dog-bone用于疲劳。室温明确用于电解液，不能进入疲劳温度字段。",
+          "fields": {
+            "manufacturing": "EBM",
+            "electrolyte_temperature": "room temperature"
+          }
+        },
+        {
+          "physical_page": 5,
+          "experiment_id": "EP-fatigue",
+          "group_id": "dogbone",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "a total number of 8 dog-bone",
+            "under force-controlled conditions",
+            "stress of 378 MPa"
+          ],
+          "summary": "4个as-built与4个EP dog-bone疲劳试件；力控正弦，σmax=378 MPa、R=0.1。疲劳频率、温度、热处理在核对方法段未确定。",
+          "fields": {
+            "manufacturing": "EBM",
+            "geometry": "ASTM E466 dogbone",
+            "surface": "4 as-built and 4 EP",
+            "loading_control": "force controlled sine",
+            "stress_ratio": 0.1,
+            "nominal_maximum_stress_MPa": 378
+          }
+        },
+        {
+          "physical_page": 11,
+          "experiment_id": "EP-fatigue",
+          "group_id": "dogbone",
+          "role": "DIRECT_EXPERIMENT",
+          "anchors": [
+            "Summary of fatigue testing results at 378 MPa",
+            "301,967"
+          ],
+          "summary": "Table4 的8个断裂寿命均在378 MPa实测。",
+          "fields": {
+            "endpoint_type": "CYCLES_TO_FAILURE",
+            "stress_MPa": 378,
+            "cycles_by_specimen": {
+              "Z1_as-built": 53527,
+              "Z2_as-built": 43917,
+              "Z3_as-built": 30523,
+              "Z4_as-built": 58096,
+              "Z1_EP": 124064,
+              "Z2_EP": 95021,
+              "Z3_EP": 138065,
+              "Z4_EP": 301967
+            }
+          },
+          "feature": "acquesta_table4"
+        },
+        {
+          "physical_page": 11,
+          "experiment_id": "EP-fatigue",
+          "group_id": "dogbone",
+          "role": "AUTHOR_MODEL",
+          "anchors": [
+            "where a non-linear model",
+            "expected S–N curves"
+          ],
+          "summary": "Fig.11b 在更宽应力范围作模型外推，假设UTS=1100 MPa及不同疲劳极限。250 MPa约5×10⁵周与>10⁷周是预期值。",
+          "fields": {
+            "endpoint_type": "MODEL_EXPECTATION"
+          },
+          "feature": "acquesta_figure11b"
+        }
+      ]
+    }
+  }
+}

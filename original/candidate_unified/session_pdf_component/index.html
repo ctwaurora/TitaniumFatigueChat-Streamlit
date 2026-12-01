@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><style>
+body{margin:0;color:#202b37;font:15px system-ui,sans-serif}img{display:block;max-width:100%;height:auto}a{display:inline-block;padding:.5em .8em;border:1px solid #64748b;border-radius:5px;color:#163a59;text-decoration:none}a:focus-visible{outline:2px solid #225f97}
+</style><body><img hidden alt=""><a hidden>保存整篇原始 PDF</a><script>
+const send=(type,fields={})=>parent.postMessage({isStreamlitMessage:true,type,...fields},"*");
+const img=document.querySelector("img"), link=document.querySelector("a");
+let objectURL=null,lastRender=null,lastHeight=-1;
+function release(){if(objectURL) URL.revokeObjectURL(objectURL);objectURL=null;lastRender=null;lastHeight=-1;}
+function resize(){
+  const height=Math.ceil(document.body.getBoundingClientRect().height)+4;
+  if(height!==lastHeight){lastHeight=height;send("streamlit:setFrameHeight",{height});}
+}
+addEventListener("pagehide",release);
+addEventListener("message",e=>{
+  if(e.source!==parent || e.data.type!=="streamlit:render") return;
+  const {payload,kind,filename,page,digest}=e.data.args;
+  if(!(payload instanceof Uint8Array) && !(payload instanceof ArrayBuffer)) return;
+  if(kind!=="preview" && kind!=="download") return;
+  const renderKey=[kind,digest,page,filename,payload.byteLength].join(":");
+  if(lastRender===renderKey && (kind==="preview"?img.src:link.href)){resize();return;}
+  release();img.removeAttribute("src");link.removeAttribute("href");img.hidden=true;img.style.display="none";link.hidden=true;link.style.display="none";
+  lastRender=renderKey;
+  objectURL=URL.createObjectURL(new Blob([payload],{type:kind==="preview"?"image/png":"application/pdf"}));
+  if(kind==="preview"){img.hidden=false;img.style.display="block";img.alt="PDF 物理第 "+page+" 页";img.onload=resize;img.src=objectURL;}
+  else{link.hidden=false;link.style.display="inline-block";link.download=filename;link.href=objectURL;}
+  resize();
+});
+new ResizeObserver(resize).observe(document.body);send("streamlit:componentReady",{apiVersion:1});
+</script></body></html>

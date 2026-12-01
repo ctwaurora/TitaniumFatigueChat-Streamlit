@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><body><script>
+const send = (type, fields = {}) => parent.postMessage({isStreamlitMessage: true, type, ...fields}, location.origin);
+function synchronize() {
+  parent.location.reload();
+}
+parent.addEventListener("popstate", synchronize);
+addEventListener("pagehide", () => parent.removeEventListener("popstate", synchronize));
+send("streamlit:componentReady", {apiVersion: 1});
+send("streamlit:setFrameHeight", {height: 0});
+</script></body></html>

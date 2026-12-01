@@ -1,5 +1,6 @@
 [server]
 headless = true
+fileWatcherType = "none"
 maxUploadSize = 12
 
 [browser]

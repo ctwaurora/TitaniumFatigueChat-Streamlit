@@ -1,0 +1,15 @@
+:root {
+  --tfc-background:#eef0fc;
+  --tfc-card:#fff;
+  --tfc-primary:#514db0;
+  --tfc-primary-hover:#423e96;
+  --tfc-ink:#283449;
+  --tfc-muted:#64748b;
+  --tfc-border:#d8dce8;
+  --tfc-loading:#dce3f6;
+  --tfc-running:#329db5;
+  --tfc-success:#459b80;
+  --tfc-radius:14px;
+  --tfc-shadow:0 8px 24px #343a6610;
+  --tfc-font:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+}
